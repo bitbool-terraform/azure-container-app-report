@@ -1,0 +1,40 @@
+# Container Apps
+
+Environment: **${systemenv}**
+
+---
+
+## Applications Summary
+
+| App Name | URLs |
+|---|---|
+%{ for app_key, app in apps ~}
+| `${app.key}` | %{ if length(app.hostnames) > 0 }${join("<br>", [for h in app.hostnames : "${h}"])}%{ else }N/A%{ endif } |
+%{ endfor ~}
+
+---
+
+%{ for app_key, app in apps ~}
+## ${app.key}
+
+- **URLs:** %{ if length(app.hostnames) > 0 }${join(", ", app.hostnames)}%{ else }N/A%{ endif }
+
+- **CPU:** ${app.cpu != null ? app.cpu : "N/A"}
+- **Memory:** ${app.memory != null ? app.memory : "N/A"}
+- **Target Port:** ${app.ingress_target_port != null ? app.ingress_target_port : "N/A"}
+
+### Environment Variables
+
+| Env Var Name | Secret ID Ref |
+|---|---|
+%{ if length(app.env_vars) > 0 ~}
+%{ for item in app.env_vars ~}
+| `${item.env_var_name != null ? item.env_var_name : ""}` | `${item.secret_id != null ? item.secret_id : ""}` |
+%{ endfor ~}
+%{ else ~}
+| _None_ | _None_ |
+%{ endif ~}
+
+---
+
+%{ endfor ~}
